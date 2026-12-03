@@ -8,7 +8,7 @@ Bem-vindo à documentação oficial da Área Administrativa e CMS do site **feit
 
 O sistema administrativo foi concebido para ser integrado organicamente à estrutura nativa do site, sem sobrecarga de frameworks externos ou templates genéricos.
 
-- **Frontend:** Semantic HTML5, Vanilla CSS modular utilizando estritamente os tokens de `css/variables.css` (Dark Canvas `#090909`, Surface Cards `#141414`, Accent `#FF5A00`, fonte Satoshi), JavaScript modular com sistema de feedback via Toasts e diálogos de confirmação customizados.
+- **Frontend:** Semantic HTML5, Vanilla CSS modular utilizando estritamente os tokens de `css/variables.css` (Dark Canvas `#090909`, Surface Cards `#141414`, Accent `#ABEC00`, fonte Satoshi), JavaScript modular com sistema de feedback via Toasts e diálogos de confirmação customizados.
 - **Backend:** PHP 8+ nativo em arquitetura limpa, com sessões seguras (`HttpOnly`, `SameSite=Strict`, `Secure`), controle de papéis de usuário (RBAC) e proteção contra CSRF em todas as operações de escrita.
 - **Banco de Dados:** PDO com suporte padrão a **SQLite** (armazenado em `data/feito.sqlite`, com concorrência otimizada via modo WAL e protegido contra download direto via `.htaccess`), e suporte transparente a **MySQL / MariaDB** configurável via `.env`.
 - **Roteamento:** Apache mod_rewrite com Clean URLs configuradas em `.htaccess`.

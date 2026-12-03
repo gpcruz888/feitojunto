@@ -8,15 +8,35 @@
   --bg-dark: #090909;        /* {colors.canvas} */
   --bg-dark-2: #141414;      /* {colors.surface-card} */
   --bg-dark-card: #141414;   /* {colors.surface-card} */
-  --bg-light: #F4F4EF;       /* {colors.surface-soft} */
+  --bg-light: #F4F5F1;       /* {colors.surface-soft} */
   --bg-light-card: #ffffff;   /* {colors.on-primary} */
   --bg-white: #ffffff;
 
   /* Brand Accent — DESIGN.md {colors.primary} */
-  --accent: #FF5A00;
-  --accent-active: #D94800;  /* {colors.primary-active} */
-  --accent-soft: rgba(255, 90, 0, 0.12);
-  --accent-secondary: #FF8A4C; /* {colors.secondary} */
+  --accent: #ABEC00;
+  --accent-active: #96D000;  /* {colors.primary-active} */
+  --accent-soft: rgb(171 236 0 / 12%);
+  --accent-secondary: #BAF144; /* {colors.secondary} */
+
+  --accent-ink: #3d5900;
+  --line-light: #d6d8cf;
+  --section-space: clamp(64px, 8vw, 128px);
+  --section-title-size: clamp(2rem, 3.6vw, 3.5rem);
+
+  /* Escala tipográfica do site: três degraus, cada um com uma função.
+     display  → abertura de capítulo (serviços, trabalhos, processo, chamada final)
+     title    → seções de apoio
+     lead     → texto que acompanha um título */
+  --type-display: clamp(2.75rem, 6.4vw, 6.25rem);
+  --type-title: var(--section-title-size);
+  --type-lead: clamp(1.0625rem, 1.2vw, 1.1875rem);
+  --track-display: -.058em;
+  --track-title: -.048em;
+
+  /* Fios editoriais: a mesma espessura em todo o site. */
+  --rule-light: #d3d5cc;
+  --rule-dark: rgb(255 255 255 / 14%);
+  --header-h: 72px;
 
   /* Typography */
   --font-h: 'Satoshi', 'Satoshi Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -35,7 +55,7 @@
   --text-dark-40: #8A8A8A;   /* {colors.muted} */
 
   /* Glass Tokens */
-  --glass-dark-bg: rgba(20, 20, 20, 0.75);
+  --glass-dark-bg: #181818;
   --glass-dark-border: rgba(255, 255, 255, 0.09);
   --glass-dark-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 
@@ -95,54 +115,54 @@ h1, h2, h3, h4 {
   color: var(--text-white);
 }
 
-.dot-orange {
+.dot-accent {
   color: var(--accent);
 }
 
-/* --- Cinematic Scroll Reveal Animations (Blur & Focal Shift) --- */
-.reveal {
-  opacity: 0;
-  transform: translateY(28px);
-  filter: blur(6px);
-  transition: opacity 0.85s var(--ease), transform 0.85s var(--ease), filter 0.85s var(--ease);
-  will-change: opacity, transform, filter;
+/* Entrada de conteúdo: só opacidade, sem o deslocamento de baixo para cima.
+   O conteúdo fica visível sem JavaScript e quando recebe foco. Os
+   movimentos específicos de cada seção ficam nas folhas das seções. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.reveal, .reveal-scale).is-observed { transition: opacity .9s ease; }
+  :is(.reveal, .reveal-scale).is-observed:not(.is-visible, :focus-within) { opacity: 0; }
+  :is(.reveal, .reveal-scale).is-observed:focus-within { transition: none; }
+  .reveal-d1.is-observed:not(:focus-within) { transition-delay: .12s; }
+  .reveal-d2.is-observed:not(:focus-within) { transition-delay: .22s; }
+  .reveal-d3.is-observed:not(:focus-within) { transition-delay: .32s; }
+  .reveal-d4.is-observed:not(:focus-within) { transition-delay: .42s; }
 }
-
-.reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-  filter: blur(0);
-}
-
-.reveal-scale {
-  opacity: 0;
-  transform: scale(0.95) translateY(24px);
-  filter: blur(8px);
-  transition: opacity 0.9s var(--ease), transform 0.9s var(--ease), filter 0.9s var(--ease);
-  will-change: opacity, transform, filter;
-}
-
-.reveal-scale.is-visible {
-  opacity: 1;
-  transform: scale(1) translateY(0);
-  filter: blur(0);
-}
-
-.reveal-d1 { transition-delay: 0.12s; }
-.reveal-d2 { transition-delay: 0.22s; }
-.reveal-d3 { transition-delay: 0.32s; }
-.reveal-d4 { transition-delay: 0.42s; }
 
 /* Scroll Progress Bar at Top of Viewport */
 .scroll-progress-bar {
   position: fixed;
   top: 0;
   left: 0;
-  height: 2.5px;
+  height: 2px;
   width: 0%;
-  background: linear-gradient(90deg, #ffffff 0%, rgba(255, 255, 255, 0.6) 100%);
+  background: var(--accent);
   z-index: 1000;
   pointer-events: none;
   transition: width 0.1s linear;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+}
+
+/* A máscara recorta apenas o ponto do wordmark PNG. A marca usa o token de cor. */
+.brand-mark { position: relative; display: block; aspect-ratio: 16 / 9; }
+.brand-mark img { width: 100%; height: 100%; clip-path: inset(0 17% 0 0); }
+.brand-mark::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 84.15%;
+  inset-block-start: 65.35%;
+  inline-size: 6%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .reveal, .reveal-scale { opacity: 1; transform: none; }
 }

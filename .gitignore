@@ -24,3 +24,6 @@ Thumbs.db
 .idea/
 .vscode/
 
+# Referência local (não faz parte do site)
+/agenio/
+

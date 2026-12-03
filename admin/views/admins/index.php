@@ -116,7 +116,7 @@ require_once __DIR__ . '/../layout/header.php';
             <td>
               <strong style="color: var(--text-white);"><?php echo Helpers::e($adm['name']); ?></strong>
               <?php if ($isMe): ?>
-                <span class="admin-badge" style="background: rgba(255, 90, 0, 0.15); color: var(--accent); margin-left: 6px;">você</span>
+                <span class="admin-badge" style="background: rgba(171, 236, 0, 0.15); color: var(--accent); margin-left: 6px;">você</span>
               <?php endif; ?>
             </td>
             <td style="font-size: 13px; color: var(--text-white-90);">

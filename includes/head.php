@@ -29,9 +29,10 @@ if (!isset($pageDescription)) {
   <link rel="preconnect" href="https://api.fontshare.com">
   <link href="https://api.fontshare.com/v2/css?f[]=satoshi@900,700,600,500,400,300&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/main.css?v=<?= time(); ?>">
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon.png?v=3">
-  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon.png?v=3">
-  <link rel="shortcut icon" href="/favicon.ico?v=3" type="image/x-icon">
-  <link rel="apple-touch-icon" href="/assets/favicon.png?v=3">
+  <?php if (!empty($homeEditorial)): ?>
+    <link rel="stylesheet" href="/css/components/home-editorial.css?v=<?= filemtime(__DIR__ . '/../css/components/home-editorial.css') ?>">
+  <?php endif; ?>
+  <link rel="icon" type="image/png" href="/assets/favicon.png?v=4">
+  <link rel="apple-touch-icon" href="/assets/favicon.png?v=4">
 </head>
 <body class="<?php echo isset($bodyClass) ? htmlspecialchars($bodyClass) : ''; ?>">

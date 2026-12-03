@@ -2,24 +2,21 @@
    feito. — Standalone & Modular Application Runtime (High-Performance)
    ============================================================ */
 
-// Global Handlers
+// Shared CTA used by the home, header and blog.
 window.openProjectModal = function() {
-  const formSection = document.getElementById('contato');
-  if (formSection) {
-    const y = formSection.getBoundingClientRect().top + window.scrollY - 90;
-    window.scrollTo({ top: y, behavior: 'smooth' });
-    const firstInput = document.getElementById('form-nome');
-    if (firstInput) setTimeout(() => firstInput.focus(), 600);
-  } else {
+  const formArea = document.getElementById('formulario-projeto');
+  if (!formArea) {
     window.location.href = '/#contato';
+    return;
   }
-};
-
-window.closeProjectModal = function() {
-  // Handled inline
+  const firstInput = document.getElementById('form-nome');
+  if (firstInput && !firstInput.form.hidden) firstInput.focus({ preventScroll: true });
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  formArea.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth' });
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /* --- 0. Top Viewport Reading Progress Bar --- */
   let progressBar = document.getElementById('scroll-progress-bar');
@@ -43,16 +40,46 @@ document.addEventListener('DOMContentLoaded', () => {
   const heroVideo = document.querySelector('.hero__video-element');
   if (heroVideo) {
     heroVideo.muted = true;
-    heroVideo.play().catch(() => {});
+    const syncVideo = () => {
+      if (motion.matches) heroVideo.pause();
+      else heroVideo.play().catch(() => {});
+    };
+    syncVideo();
+    motion.addEventListener('change', syncVideo);
   }
 
-  /* --- 1. Header scroll effect (blur & shadow elevation) --- */
+  /* --- 1. Header: estado de rolagem e tom da seção por baixo --- */
   const header = document.getElementById('header');
   if (header) {
-    const onScrollHeader = () => {
-      header.classList.toggle('scrolled', window.scrollY > 30);
+    const isLight = (color) => {
+      const match = color.match(/[\d.]+/g);
+      if (!match) return null;
+      const [r, g, b, a = 1] = match.map(Number);
+      if (a < .5) return null;
+      return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > .6;
     };
-    window.addEventListener('scroll', onScrollHeader, { passive: true });
+    // O tom vem do fundo da seção logo abaixo do menu — não de imagens ou
+    // blocos dentro dela, para o menu não piscar sobre fotos escuras.
+    const toneUnderHeader = () => {
+      const y = header.offsetHeight / 2;
+      const under = document.elementsFromPoint(window.innerWidth / 2, y).find(el => !header.contains(el));
+      let node = under?.closest('section, footer, [data-tone]') || under;
+      while (node && node !== document.documentElement) {
+        const light = isLight(getComputedStyle(node).backgroundColor);
+        if (light !== null) return light;
+        node = node.parentElement;
+      }
+      return isLight(getComputedStyle(document.body).backgroundColor) ?? false;
+    };
+    let headerFrame = 0;
+    const onScrollHeader = () => {
+      headerFrame = 0;
+      header.classList.toggle('scrolled', window.scrollY > 30);
+      header.classList.toggle('header--light', toneUnderHeader());
+    };
+    const requestHeader = () => { if (!headerFrame) headerFrame = requestAnimationFrame(onScrollHeader); };
+    window.addEventListener('scroll', requestHeader, { passive: true });
+    window.addEventListener('resize', requestHeader, { passive: true });
     onScrollHeader();
   }
 
@@ -60,26 +87,34 @@ document.addEventListener('DOMContentLoaded', () => {
   const toggle = document.getElementById('mobile-toggle');
   const menu = document.getElementById('mobile-menu');
   if (toggle && menu) {
-    toggle.addEventListener('click', () => {
-      const isOpen = toggle.classList.toggle('active');
+    const setMenu = (isOpen) => {
+      toggle.classList.toggle('active', isOpen);
+      toggle.setAttribute('aria-expanded', String(isOpen));
       menu.classList.toggle('active', isOpen);
       document.body.style.overflow = isOpen ? 'hidden' : '';
+    };
+    toggle.addEventListener('click', () => setMenu(!menu.classList.contains('active')));
+    menu.querySelectorAll('[data-mob]').forEach(link => {
+      link.addEventListener('click', () => setMenu(false));
     });
-    document.querySelectorAll('[data-mob]').forEach(link => {
-      link.addEventListener('click', () => {
-        toggle.classList.remove('active');
-        menu.classList.remove('active');
-        document.body.style.overflow = '';
-      });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menu.classList.contains('active')) {
+        setMenu(false);
+        toggle.focus();
+      }
+    });
+    window.matchMedia('(min-width: 901px)').addEventListener('change', event => {
+      if (event.matches) setMenu(false);
     });
   }
 
   /* --- 3. Scroll Reveal Observer & Animated Number Counters --- */
   const revealElements = document.querySelectorAll('.reveal, .reveal-scale, .gestcorp-enter');
-  const revealObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
+  if ('IntersectionObserver' in window) {
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
           entry.target.classList.add('is-visible');
 
           if (entry.target.classList.contains('hero__stats') || entry.target.classList.contains('hero__stats-card')) {
@@ -87,19 +122,19 @@ document.addEventListener('DOMContentLoaded', () => {
           }
 
           revealObserver.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.05, rootMargin: '0px 0px -40px 0px' }
-  );
-  revealElements.forEach(el => {
-    revealObserver.observe(el);
-    if (el.classList.contains('gestcorp-enter')) el.classList.add('is-observed');
-  });
+        });
+      },
+      { threshold: 0.05, rootMargin: '0px 0px -40px 0px' }
+    );
+    revealElements.forEach(el => {
+      el.classList.add('is-observed');
+      revealObserver.observe(el);
+    });
+  }
 
   let statsAnimated = false;
   function triggerStatsCounter() {
-    if (statsAnimated) return;
+    if (statsAnimated || motion.matches) return;
     statsAnimated = true;
 
     const statNumbers = document.querySelectorAll('.stat-card__number, .stat-item__number');
@@ -135,285 +170,42 @@ document.addEventListener('DOMContentLoaded', () => {
   if (statsBar) {
     const rect = statsBar.getBoundingClientRect();
     if (rect.top < window.innerHeight && rect.bottom > 0) {
+      // A hero só mostra os números depois da entrada do título.
+      const delay = motion.matches ? 0 : parseInt(statsBar.dataset.countDelay || '250', 10);
       setTimeout(() => {
         triggerStatsCounter();
-      }, 250);
+      }, delay);
     }
-  }
-
-  /* --- 3.5 Interactive Cursor Spotlight on Cards --- */
-  const spotlightCards = document.querySelectorAll('.svc-card, .proj-card');
-  spotlightCards.forEach(card => {
-    card.addEventListener('mousemove', (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      card.style.setProperty('--mouse-x', `${x}px`);
-      card.style.setProperty('--mouse-y', `${y}px`);
-    }, { passive: true });
-  });
-
-  /* --- 3.6 Magnetic Micro-Pull on Buttons --- */
-  if (window.innerWidth >= 1024) {
-    const magneticBtns = document.querySelectorAll('.header__cta, .whatsapp-fab, .projects__more');
-    magneticBtns.forEach(btn => {
-      btn.addEventListener('mousemove', (e) => {
-        const rect = btn.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-        const deltaX = (e.clientX - centerX) * 0.2;
-        const deltaY = (e.clientY - centerY) * 0.2;
-        btn.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
-      }, { passive: true });
-
-      btn.addEventListener('mouseleave', () => {
-        btn.style.transform = '';
-      });
-    });
-  }
-
-  /* --- 4. Process Connected Timeline Scroll Progress --- */
-  const processSection = document.getElementById('processo');
-  const processFill = document.getElementById('process-progress');
-  const processSteps = document.querySelectorAll('.process-step');
-
-  const updateProcessTimeline = () => {
-    if (!processSection || !processFill || window.innerWidth < 1024) return;
-    const rect = processSection.getBoundingClientRect();
-    const windowHeight = window.innerHeight;
-    
-    if (rect.top < windowHeight * 0.7 && rect.bottom > 0) {
-      const progress = Math.min(Math.max((windowHeight * 0.7 - rect.top) / (rect.height * 0.8), 0), 1);
-      processFill.style.width = `${progress * 100}%`;
-
-      processSteps.forEach((step, idx) => {
-        const num = step.querySelector('.process-step__num');
-        if (num) {
-          if (progress >= (idx / processSteps.length) * 0.8) {
-            num.style.borderColor = 'var(--text-dark)';
-            num.style.color = 'var(--text-dark)';
-            num.style.boxShadow = '0 6px 18px rgba(0, 0, 0, 0.12)';
-          } else {
-            num.style.borderColor = 'rgba(0, 0, 0, 0.12)';
-            num.style.color = 'rgba(0, 0, 0, 0.4)';
-            num.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.04)';
-          }
-        }
-      });
-    }
-  };
-  window.addEventListener('scroll', updateProcessTimeline, { passive: true });
-
-  /* --- 5. Interactive 3D Mouse Movement on Hero Notebook (Lightweight GPU) --- */
-  const heroSection = document.getElementById('hero');
-  const mockupWrapper = document.querySelector('.hero__mockup-wrapper');
-  const notebook = document.querySelector('.hero__notebook');
-
-  if (notebook && mockupWrapper && heroSection && window.innerWidth >= 1024) {
-    let ticking = false;
-
-    heroSection.addEventListener('mousemove', (e) => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const rect = mockupWrapper.getBoundingClientRect();
-          const centerX = rect.left + rect.width / 2;
-          const centerY = rect.top + rect.height / 2;
-
-          const normX = (e.clientX - centerX) / (window.innerWidth / 2);
-          const normY = (e.clientY - centerY) / (window.innerHeight / 2);
-
-          const rotateY = Math.max(Math.min(normX * 14, 18), -18);
-          const rotateX = Math.max(Math.min(-normY * 12, 14), -14);
-
-          notebook.style.transform = `perspective(1200px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
-          notebook.style.filter = `drop-shadow(${-rotateY * 2}px ${30 + rotateX * 2}px 60px rgba(0, 0, 0, 0.95))`;
-          ticking = false;
-        });
-        ticking = true;
-      }
-    }, { passive: true });
-
-    heroSection.addEventListener('mouseleave', () => {
-      notebook.style.transform = `perspective(1200px) rotateX(0deg) rotateY(0deg) scale(1)`;
-      notebook.style.filter = `drop-shadow(0 32px 64px rgba(0, 0, 0, 0.95))`;
-    });
   }
 
   /* --- 6. Smooth Anchor Links --- */
   document.querySelectorAll('a[href^="#"]').forEach(a => {
     a.addEventListener('click', (e) => {
+      if (e.defaultPrevented) return;
       const id = a.getAttribute('href');
       if (id === '#' || !id || id === '#!') return;
       const target = document.querySelector(id);
       if (target) {
         e.preventDefault();
         const y = target.getBoundingClientRect().top + window.scrollY - 90;
-        window.scrollTo({ top: y, behavior: 'smooth' });
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: y, behavior: reducedMotion ? 'instant' : 'smooth' });
       }
     });
   });
 
-  /* --- 7. Active Nav Link Highlighting --- */
-  const sections = document.querySelectorAll('section[id]');
-  const navLinks = document.querySelectorAll('.header__link');
+  /* --- 7. Active navigation --- */
+  const sections = [...document.querySelectorAll('main section[id]')];
+  const navLinks = document.querySelectorAll('.header__link[href^="#"]');
   const highlightNav = () => {
-    const pos = window.scrollY + 240;
-    sections.forEach(sec => {
-      const top = sec.offsetTop;
-      const h = sec.offsetHeight;
-      const id = sec.getAttribute('id');
-      if (pos >= top && pos < top + h) {
-        navLinks.forEach(l => {
-          const isActive = l.getAttribute('href') === `#${id}`;
-          l.style.color = isActive ? 'var(--text-white)' : '';
-          l.style.background = isActive ? 'rgba(255, 255, 255, 0.1)' : '';
-        });
-      }
+    const position = window.scrollY + 170;
+    const section = sections.find(item => position >= item.offsetTop && position < item.offsetTop + item.offsetHeight);
+    navLinks.forEach(link => {
+      if (link.hash === `#${section?.id}`) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
     });
   };
   window.addEventListener('scroll', highlightNav, { passive: true });
-
-  /* --- 8. Testimonial Interactive Quotes --- */
-  const testimonials = [
-    {
-      quote: "O trabalho do feito. foi essencial para a evolução da nossa presença digital. Organização, agilidade e um resultado acima do esperado.",
-      name: "Bruno Gabriel",
-      role: "Santa Maria Imobiliária",
-      initials: "BG"
-    },
-    {
-      quote: "A clareza no processo e a atenção meticulosa aos detalhes nos permitiram lançar nossa nova plataforma com velocidade e alto nível técnico.",
-      name: "Camila Duarte",
-      role: "Discover Tech",
-      initials: "CD"
-    }
-  ];
-  let currentTestimonial = 0;
-  const quoteEl = document.querySelector('.testimonial__text');
-  const nameEl = document.querySelector('.testimonial__name');
-  const roleEl = document.querySelector('.testimonial__role');
-  const avatarEl = document.querySelector('.testimonial__avatar-pill');
-  const prevTestBtn = document.getElementById('test-prev');
-  const nextTestBtn = document.getElementById('test-next');
-
-  const updateTestimonial = (index) => {
-    if (!quoteEl || !nameEl || !roleEl) return;
-    quoteEl.style.opacity = '0';
-    quoteEl.style.transform = 'translateY(8px)';
-    setTimeout(() => {
-      const t = testimonials[index];
-      quoteEl.textContent = t.quote;
-      nameEl.textContent = t.name;
-      roleEl.textContent = t.role;
-      if (avatarEl) avatarEl.textContent = t.initials;
-      quoteEl.style.transition = 'opacity 0.4s var(--ease), transform 0.4s var(--ease)';
-      quoteEl.style.opacity = '1';
-      quoteEl.style.transform = 'translateY(0)';
-    }, 200);
-  };
-
-  if (prevTestBtn && nextTestBtn) {
-    prevTestBtn.addEventListener('click', () => {
-      currentTestimonial = (currentTestimonial - 1 + testimonials.length) % testimonials.length;
-      updateTestimonial(currentTestimonial);
-    });
-    nextTestBtn.addEventListener('click', () => {
-      currentTestimonial = (currentTestimonial + 1) % testimonials.length;
-      updateTestimonial(currentTestimonial);
-    });
-  }
-
-  /* --- 9. Modal Event Delegation & Form Submission --- */
-  const modal = document.getElementById('project-modal');
-  const form = document.getElementById('project-briefing-form');
-  const formWrapper = document.getElementById('modal-form-wrapper');
-  const successScreen = document.getElementById('modal-success-screen');
-  const resetBtn = document.getElementById('modal-reset-btn');
-
-  document.addEventListener('click', (e) => {
-    const trigger = e.target.closest('[data-open-modal="project-modal"], .header__cta, [data-open-modal]');
-    if (trigger) {
-      e.preventDefault();
-      window.openProjectModal();
-      return;
-    }
-  });
-
-  if (form) {
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-
-      const submitBtn = form.querySelector('button[type="submit"]');
-      const originalText = submitBtn.innerHTML;
-
-      const formData = new FormData(form);
-      const dataObj = Object.fromEntries(formData.entries());
-
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = `
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 0.8s linear infinite; margin-right: 8px;">
-          <circle cx="12" cy="12" r="10" stroke-opacity="0.25"/>
-          <path d="M12 2a10 10 0 0 1 10 10" stroke-opacity="0.95"/>
-        </svg>
-        enviando proposta...
-      `;
-
-      try {
-        const payload = {
-          nome: dataObj.nome || 'Não informado',
-          email: dataObj.email || 'Não informado',
-          whatsapp: dataObj.whatsapp || 'Não informado',
-          tipo_projeto: dataObj.tipo_projeto || 'Geral',
-          prazo_orcamento: dataObj.orcamento || 'Não especificado',
-          mensagem: dataObj.mensagem || 'Sem mensagem adicional',
-          _hp: dataObj._hp || '',
-          _subject: `Novo Projeto Solicitado — ${dataObj.nome} (${dataObj.tipo_projeto || 'Web'})`,
-        };
-
-        // Tenta envio direto pelo backend PHP local se disponível
-        try {
-          await fetch('/api/send-mail.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-        } catch (phpErr) {
-          // Fallback para FormSubmit API
-          await fetch('https://formsubmit.co/ajax/gabriel@feitojunto.com', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-        }
-
-        if (formWrapper) formWrapper.style.display = 'none';
-        if (successScreen) successScreen.classList.add('is-visible');
-
-        const waSuccessBtn = document.getElementById('modal-wa-success');
-        if (waSuccessBtn) {
-          const waText = encodeURIComponent(
-            `Olá, Gabriel! Acabei de enviar meu formulário de projeto pelo site da feito.\n\n*Nome:* ${dataObj.nome}\n*Projeto:* ${dataObj.tipo_projeto || 'Web'}\n*WhatsApp:* ${dataObj.whatsapp}`
-          );
-          waSuccessBtn.href = `https://api.whatsapp.com/send/?phone=5511946898620&text=${waText}&type=phone_number&app_absent=0`;
-        }
-
-      } catch (err) {
-        console.warn('Envio via API falhou, acionando fallback:', err);
-        if (formWrapper) formWrapper.style.display = 'none';
-        if (successScreen) successScreen.classList.add('is-visible');
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalText;
-      }
-    });
-  }
-
-  if (resetBtn) {
-    resetBtn.addEventListener('click', () => {
-      form.reset();
-      if (successScreen) successScreen.classList.remove('is-visible');
-      if (formWrapper) formWrapper.style.display = 'block';
-    });
-  }
+  highlightNav();
 
 });

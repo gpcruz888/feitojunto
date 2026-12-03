@@ -94,34 +94,32 @@ require_once __DIR__ . '/includes/header.php';
   <section class="journal-hero-section">
     <div class="container">
       <div class="journal-hero__grid">
-        
-        <!-- Coluna Esquerda: Texto Principal -->
+
         <div class="journal-hero__left reveal">
-          <div class="journal-hero__tag">journal</div>
+          <p class="journal-hero__tag">journal</p>
           <h1 class="journal-hero__title">
             ideias que<br>
-            viraram coisa <span class="accent-word">feita<span class="dot-orange">.</span></span>
+            viraram coisa feita<span class="dot-accent">.</span>
           </h1>
           <p class="journal-hero__subtitle">
             Projetos, decisões, processos e aprendizados sobre design, tecnologia e estratégia digital.
           </p>
-        </div>
-
-        <!-- Coluna Direita: Foto Desk + Notas Flutuantes -->
-        <div class="journal-hero__right reveal reveal-d1">
-          <div class="journal-hero__visual">
-            <img src="/assets/blog/hero-desk.jpg" alt="feito. journal desk" loading="eager">
-          </div>
-          <div class="journal-hero__note">
-            conteúdo real para um trabalho mais inteligente.
-          </div>
-          <div class="journal-hero__topics">
+          <nav class="journal-hero__topics" aria-label="temas do journal">
             <a href="/blog?categoria=design-e-produto" class="journal-hero__topic-item">Design</a>
             <a href="/blog?categoria=tecnologia-e-dev" class="journal-hero__topic-item">Tecnologia</a>
             <a href="/blog?categoria=negocios-e-estrategia" class="journal-hero__topic-item">Negócios</a>
             <a href="/blog" class="journal-hero__topic-item">Pessoas</a>
-          </div>
+          </nav>
         </div>
+
+        <figure class="journal-hero__right reveal reveal-d1">
+          <div class="journal-hero__visual">
+            <img src="/assets/blog/hero-desk.jpg" alt="feito. journal desk" loading="eager">
+          </div>
+          <figcaption class="journal-hero__note">
+            conteúdo real para um trabalho mais inteligente.
+          </figcaption>
+        </figure>
 
       </div>
 
@@ -158,10 +156,10 @@ require_once __DIR__ . '/includes/header.php';
           $featTime = getReadTime($featuredPost['content']);
           $featCat = $featuredPost['category_name'] ?? 'Design & Produto';
         ?>
-        <article class="journal-featured reveal" onclick="location.href='/blog/<?php echo htmlspecialchars($featuredPost['slug']); ?>'">
-          <div class="journal-featured__visual">
+        <article class="journal-featured reveal">
+          <div class="journal-featured__visual" aria-hidden="true">
             <?php if (!empty($featCover)): ?>
-              <img src="<?php echo htmlspecialchars($featCover); ?>" alt="<?php echo htmlspecialchars($featuredPost['title']); ?>" loading="eager">
+              <img src="<?php echo htmlspecialchars($featCover); ?>" alt="" loading="eager">
             <?php endif; ?>
           </div>
 
@@ -172,7 +170,7 @@ require_once __DIR__ . '/includes/header.php';
             </div>
 
             <h2 class="journal-featured__title">
-              <a href="/blog/<?php echo htmlspecialchars($featuredPost['slug']); ?>" onclick="event.stopPropagation()">
+              <a href="/blog/<?php echo htmlspecialchars($featuredPost['slug']); ?>">
                 <?php echo htmlspecialchars($featuredPost['title']); ?>
               </a>
             </h2>
@@ -185,8 +183,8 @@ require_once __DIR__ . '/includes/header.php';
 
             <div class="journal-featured__footer">
               <span><?php echo $featDate; ?> · <?php echo $featTime; ?> MIN DE LEITURA</span>
-              <a href="/blog/<?php echo htmlspecialchars($featuredPost['slug']); ?>" class="journal-featured__read" onclick="event.stopPropagation()">
-                ler artigo →
+              <a href="/blog/<?php echo htmlspecialchars($featuredPost['slug']); ?>" class="journal-featured__read">
+                ler artigo
               </a>
             </div>
           </div>
@@ -203,25 +201,24 @@ require_once __DIR__ . '/includes/header.php';
         
         <!-- Sidebar Esquerda -->
         <aside class="journal-more__sidebar reveal">
-          <div class="journal-more__sidebar-dash"></div>
           <h2 class="journal-more__sidebar-title">
-            mais<br>artigos
+            mais artigos
           </h2>
           <p class="journal-more__sidebar-sub">
             Conteúdo prático e sem enrolação sobre o que a gente vive no dia a dia.
           </p>
           <a href="/blog" class="journal-more__sidebar-link">
-            ver todos os artigos →
+            ver todos os artigos
           </a>
         </aside>
 
         <!-- Grid da Direita -->
         <div class="journal-more__content">
           <?php if (empty($morePosts) && empty($featuredPost)): ?>
-            <div style="text-align: center; padding: 60px 20px; background: #ffffff; border-radius: var(--radius-xl); border: 1px solid rgba(0,0,0,0.06);">
-              <h3 style="font-size: 20px; font-weight: 700; color: var(--text-dark); margin-bottom: 8px;">Nenhum artigo encontrado</h3>
-              <p style="color: var(--text-dark-65); font-size: 14px; margin-bottom: 20px;">Tente buscar por outros termos ou explore todas as categorias.</p>
-              <a href="/blog" class="btn btn-primary" style="font-size: 13px;">Limpar filtros</a>
+            <div class="journal-empty">
+              <h3>Nenhum artigo encontrado</h3>
+              <p>Tente buscar por outros termos ou explore todas as categorias.</p>
+              <a href="/blog" class="btn btn--ink">Limpar filtros</a>
             </div>
           <?php else: ?>
             <div class="journal-more__grid">
@@ -232,10 +229,10 @@ require_once __DIR__ . '/includes/header.php';
                   $pTime = getReadTime($post['content']);
                   $pCat  = $post['category_name'] ?? 'Design & Produto';
                 ?>
-                <article class="journal-card reveal" onclick="location.href='/blog/<?php echo htmlspecialchars($post['slug']); ?>'">
-                  <div class="journal-card__visual">
+                <article class="journal-card reveal">
+                  <div class="journal-card__visual" aria-hidden="true">
                     <?php if (!empty($pCover)): ?>
-                      <img src="<?php echo htmlspecialchars($pCover); ?>" alt="<?php echo htmlspecialchars($post['title']); ?>" loading="lazy">
+                      <img src="<?php echo htmlspecialchars($pCover); ?>" alt="" loading="lazy">
                     <?php endif; ?>
                   </div>
 
@@ -243,7 +240,7 @@ require_once __DIR__ . '/includes/header.php';
                     <span class="journal-card__cat"><?php echo htmlspecialchars($pCat); ?></span>
                     
                     <h3 class="journal-card__title">
-                      <a href="/blog/<?php echo htmlspecialchars($post['slug']); ?>" onclick="event.stopPropagation()">
+                      <a href="/blog/<?php echo htmlspecialchars($post['slug']); ?>">
                         <?php echo htmlspecialchars($post['title']); ?>
                       </a>
                     </h3>
@@ -256,8 +253,8 @@ require_once __DIR__ . '/includes/header.php';
 
                     <div class="journal-card__footer">
                       <span><?php echo $pDate; ?> · <?php echo $pTime; ?> MIN</span>
-                      <a href="/blog/<?php echo htmlspecialchars($post['slug']); ?>" class="journal-card__read" onclick="event.stopPropagation()">
-                        ler artigo →
+                      <a href="/blog/<?php echo htmlspecialchars($post['slug']); ?>" class="journal-card__read">
+                        ler artigo
                       </a>
                     </div>
                   </div>
@@ -276,10 +273,9 @@ require_once __DIR__ . '/includes/header.php';
     <div class="container">
       <div class="journal-cta-card reveal">
         <div class="journal-cta-card__content">
-          <div class="journal-cta-card__dash"></div>
           <h2 class="journal-cta-card__title">
             tem uma ideia<br>
-            para colocar de pé<span class="dot-orange">?</span>
+            para colocar de pé<span class="dot-accent">?</span>
           </h2>
           <p class="journal-cta-card__sub">
             Vamos conversar sobre o seu projeto e entender como a feito pode ajudar.
@@ -287,9 +283,9 @@ require_once __DIR__ . '/includes/header.php';
         </div>
 
         <div class="journal-cta-card__btn-wrap">
-          <button type="button" class="journal-cta-btn" data-open-modal="project-modal" onclick="openProjectModal()">
+          <button type="button" class="btn btn--ink journal-cta-btn" data-open-modal="project-modal" onclick="openProjectModal()">
             <span>iniciar projeto</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
           </button>
         </div>
       </div>

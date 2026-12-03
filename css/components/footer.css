@@ -3,77 +3,48 @@
    ============================================================ */
 
 .footer {
-  padding: 48px 0;
+  padding-block: clamp(40px, 5vw, 64px) 28px;
   background: var(--bg-dark);
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--rule-dark);
 }
-
 .footer__inner {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
+  gap: 32px 40px;
 }
-
-.footer__left {
-  display: flex;
+.footer__logo .brand-mark { height: 34px; }
+.footer__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 26px; }
+.footer__link, .footer__social {
+  display: inline-flex;
   align-items: center;
-  gap: 24px;
-}
-
-.footer__logo img {
-  height: 28px;
-  width: auto;
-}
-
-.footer__copy {
-  font-size: 0.75rem;
-  color: var(--text-white-40);
-}
-
-.footer__links {
-  display: flex;
-  gap: 24px;
-}
-
-.footer__link {
-  font-size: 0.8125rem;
+  min-height: 36px;
+  color: var(--text-white-65);
+  font-size: .875rem;
   font-weight: 500;
-  color: var(--text-white-65);
-  transition: color 0.2s;
+  transition: color .2s;
+}
+.footer__link:hover, .footer__social:hover { color: var(--text-white); }
+.footer__social::after {
+  content: '';
+  width: .6em;
+  height: .6em;
+  margin-left: 6px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 8 8 2M3 2h5v5' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 8 8 2M3 2h5v5' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.footer__copy {
+  grid-column: 1 / -1;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule-dark);
+  color: var(--text-white-40);
+  font-size: .75rem;
 }
 
-.footer__link:hover {
-  color: var(--text-white);
-}
-
-.footer__socials {
-  display: flex;
-  gap: 10px;
-}
-
-.footer__social {
-  width: 34px;
-  height: 34px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  border: 1px solid var(--glass-dark-border);
-  color: var(--text-white-65);
-  font-size: 0.75rem;
-  font-weight: 600;
-  transition: color 0.2s, border-color 0.2s, background 0.2s;
-}
-
-.footer__social:hover {
-  color: var(--text-white);
-  border-color: rgba(255, 255, 255, 0.3);
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.footer__social svg {
-  width: 14px;
-  height: 14px;
+@media (max-width: 900px) {
+  .footer__inner { grid-template-columns: minmax(0, 1fr) auto; }
+  .footer__links { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
 }
 
 /* Floating WhatsApp Button */
@@ -85,26 +56,27 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  padding: 10px 20px;
-  border-radius: var(--radius-pill);
-  background: var(--glass-dark-bg);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid var(--glass-dark-border);
-  box-shadow: var(--glass-dark-highlight), 0 16px 36px -10px rgba(0, 0, 0, 0.6);
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: var(--radius-xs);
+  background: #161616;
+  border: 1px solid rgb(255 255 255 / 14%);
   color: var(--text-white);
   font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   text-transform: lowercase;
-  transition: transform 0.3s var(--ease), border-color 0.3s var(--ease), background 0.3s var(--ease);
+  transition: transform 0.3s var(--ease), border-color 0.3s var(--ease), background 0.3s var(--ease), opacity .4s var(--ease), visibility .4s;
 }
 
-.whatsapp-fab:hover {
-  background: rgba(24, 24, 24, 0.9);
-  border-color: rgba(255, 255, 255, 0.25);
-  transform: translateY(-3px);
+/* A hero já oferece o WhatsApp: o botão fixo só aparece depois dela. */
+.is-hero-view .whatsapp-fab {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
 }
+
+.whatsapp-fab:hover { background: #1f1f1f; border-color: rgb(255 255 255 / 30%); }
 
 .whatsapp-fab svg {
   width: 17px;

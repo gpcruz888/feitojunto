@@ -247,7 +247,7 @@ require_once __DIR__ . '/layout/header.php';
               </div>
               <!-- Barra de únicos -->
               <div title="Únicos: <?php echo $point['uniques']; ?>"
-                   style="flex: 1; height: <?php echo $hUniques; ?>px; background: rgba(255,90,0,0.25); border-radius: 4px 4px 0 0; transition: opacity .2s; cursor: default;"
+                   style="flex: 1; height: <?php echo $hUniques; ?>px; background: rgba(171, 236, 0, 0.25); border-radius: 4px 4px 0 0; transition: opacity .2s; cursor: default;"
                    onmouseenter="this.style.opacity='1'"
                    onmouseleave="this.style.opacity=''">
               </div>
@@ -263,7 +263,7 @@ require_once __DIR__ . '/layout/header.php';
           <span style="display: inline-block; width: 10px; height: 10px; background: var(--accent); border-radius: 2px;"></span>Pageviews
         </div>
         <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-white-65);">
-          <span style="display: inline-block; width: 10px; height: 10px; background: rgba(255,90,0,0.25); border-radius: 2px;"></span>Visitantes únicos
+          <span style="display: inline-block; width: 10px; height: 10px; background: rgba(171, 236, 0, 0.25); border-radius: 2px;"></span>Visitantes únicos
         </div>
       </div>
     </div>
@@ -345,9 +345,13 @@ require_once __DIR__ . '/layout/header.php';
                   <div style="font-size: 12px; color: var(--text-white-40);"><?php echo Helpers::e($l['email']); ?></div>
                 </td>
                 <td>
-                  <a href="https://wa.me/<?php echo preg_replace('/\D/', '', $l['whatsapp']); ?>" target="_blank" rel="noopener" style="color: #25d366; font-size: 13px;">
-                    <?php echo Helpers::e($l['whatsapp']); ?>
-                  </a>
+                  <?php if (preg_match('/\d/', $l['whatsapp'])): ?>
+                    <a href="https://wa.me/<?php echo preg_replace('/\D/', '', $l['whatsapp']); ?>" target="_blank" rel="noopener" style="color: #25d366; font-size: 13px;">
+                      <?php echo Helpers::e($l['whatsapp']); ?>
+                    </a>
+                  <?php else: ?>
+                    <span aria-label="telefone não informado">—</span>
+                  <?php endif; ?>
                 </td>
                 <td style="font-size: 13px;"><?php echo Helpers::e($l['tipo_projeto']); ?></td>
                 <td>

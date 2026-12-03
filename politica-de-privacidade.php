@@ -10,17 +10,16 @@ require_once __DIR__ . '/includes/header.php';
 
   <!-- ==================== HERO SECTION ==================== -->
   <section class="privacy-hero">
-    <div class="container">
-      <span class="privacy-hero__badge">• transparência & segurança</span>
-      <h1 class="privacy-hero__title">política de privacidade<span class="dot-orange">.</span></h1>
-      <p class="privacy-hero__subtitle">a sua privacidade é importante para nós. conheça nossas práticas de proteção, tratamento e segurança de dados.</p>
-      
+    <div class="container privacy-hero__inner">
       <a href="/" class="privacy-hero__back">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/>
         </svg>
         voltar ao início
       </a>
+      <p class="privacy-hero__badge">transparência & segurança</p>
+      <h1 class="privacy-hero__title">política de privacidade<span class="dot-accent">.</span></h1>
+      <p class="privacy-hero__subtitle">a sua privacidade é importante para nós. conheça nossas práticas de proteção, tratamento e segurança de dados.</p>
     </div>
   </section>
 
@@ -227,7 +226,6 @@ require_once __DIR__ . '/includes/header.php';
 <?php
 require_once __DIR__ . '/includes/footer.php';
 require_once __DIR__ . '/includes/whatsapp-fab.php';
-require_once __DIR__ . '/includes/modal.php';
 ?>
 
   <script src="script.js"></script>

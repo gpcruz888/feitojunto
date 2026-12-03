@@ -110,9 +110,9 @@ class Helpers {
         return match ($status) {
             'NOVO' => [
                 'label' => 'Novo',
-                'bg' => 'rgba(255, 90, 0, 0.15)',
-                'color' => '#FF5A00',
-                'border' => 'rgba(255, 90, 0, 0.3)'
+                'bg' => 'rgba(171, 236, 0, 0.15)',
+                'color' => '#ABEC00',
+                'border' => 'rgba(171, 236, 0, 0.3)'
             ],
             'EM_CONTATO' => [
                 'label' => 'Em Contato',

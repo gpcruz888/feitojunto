@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <link rel="stylesheet" href="/css/variables.css?v=<?= time(); ?>">
   <link rel="stylesheet" href="/css/components/buttons.css?v=<?= time(); ?>">
   <link rel="stylesheet" href="/admin/assets/css/admin.css?v=<?= time(); ?>">
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon.png?v=3">
+  <link rel="icon" type="image/png" href="/assets/favicon.png?v=4">
 </head>
 <body class="admin-login-body">
 

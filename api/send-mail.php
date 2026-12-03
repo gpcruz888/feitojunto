@@ -14,14 +14,19 @@ require_once __DIR__ . '/../core/Database.php';
 require_once __DIR__ . '/../core/Mailer.php';
 require_once __DIR__ . '/../core/Logger.php';
 
-// Garante que o banco e tabelas existam
-try {
-    Schema::up();
-} catch (Exception $e) {
-    error_log("Schema initialization error: " . $e->getMessage());
+// Inclui folga para UTF-8 e JSON escapado sem ler corpos arbitrariamente grandes.
+if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 65536) {
+    http_response_code(413);
+    echo json_encode(['success' => false, 'message' => 'Mensagem muito grande.']);
+    exit;
 }
 
-$inputJSON = file_get_contents('php://input');
+$inputJSON = file_get_contents('php://input', false, null, 0, 65537);
+if (is_string($inputJSON) && strlen($inputJSON) > 65536) {
+    http_response_code(413);
+    echo json_encode(['success' => false, 'message' => 'Mensagem muito grande.']);
+    exit;
+}
 $input = is_string($inputJSON) && $inputJSON !== '' ? json_decode($inputJSON, true) : null;
 
 if (!is_array($input) || empty($input)) {
@@ -35,18 +40,44 @@ if (!empty($input['company_website']) || !empty($input['_hp'])) {
     exit;
 }
 
-// 2. Sanitização e limitação de tamanho dos campos (prevenção de DoS/bloat)
-$nome = mb_substr(trim(strip_tags((string)($input['nome'] ?? ''))), 0, 120);
-$email = mb_substr(filter_var(trim((string)($input['email'] ?? '')), FILTER_SANITIZE_EMAIL), 0, 150);
-$whatsapp = mb_substr(trim(strip_tags((string)($input['whatsapp'] ?? ''))), 0, 40);
-$empresa = mb_substr(trim(strip_tags((string)($input['empresa'] ?? ''))), 0, 120);
-$tipoProjeto = mb_substr(trim(strip_tags((string)($input['tipo_projeto'] ?? 'Geral'))), 0, 80);
-$orcamento = mb_substr(trim(strip_tags((string)($input['prazo_orcamento'] ?? $input['orcamento'] ?? 'Não especificado'))), 0, 120);
-$mensagem = mb_substr(trim(strip_tags((string)($input['mensagem'] ?? 'Sem mensagem'))), 0, 4000);
-$source = mb_substr(trim(strip_tags((string)($input['source'] ?? 'site_modal'))), 0, 50);
+// 2. Sanitização e limitação de tamanho dos campos.
+$read = static function (string $key, string $default = '') use ($input): string {
+    $value = $input[$key] ?? $default;
+    return is_string($value) ? trim($value) : '';
+};
+$clean = static function (string $value, int $limit): string {
+    return mb_substr(trim(strip_tags($value)), 0, $limit);
+};
+$source = $clean($read('source', 'site_modal'), 50);
+$fromHome = $source === 'site_home';
+$nome = $clean($read('nome'), 120);
+$email = $read('email');
+if (!$fromHome) {
+    $email = mb_substr(filter_var($email, FILTER_SANITIZE_EMAIL), 0, 150);
+}
+$whatsapp = $clean($read('whatsapp'), 40);
+$invalidHomePhone = $fromHome && $whatsapp !== ''
+    && (!preg_match('/^\+?[0-9 ().-]+$/D', $whatsapp)
+        || !preg_match('/^[0-9]{7,15}$/D', preg_replace('/\D/', '', $whatsapp)));
+$empresa = $clean($read('empresa'), 120);
+$tipoProjeto = $clean($read('tipo_projeto', $fromHome ? '' : 'Geral'), 80);
+$orcamento = $clean($read('prazo_orcamento', $read('orcamento', 'Não especificado')), 120);
+$mensagem = $clean($read('mensagem', $fromHome ? '' : 'Sem mensagem'), 4000);
+$invalidHomeType = false;
+if ($fromHome) {
+    $projectTypes = require __DIR__ . '/../includes/home/service-types.php';
+    $invalidHomeType = $tipoProjeto !== '' && !isset($projectTypes[$tipoProjeto]);
+    $tipoProjeto = $projectTypes[$tipoProjeto] ?? 'Geral';
+}
 
 // 3. Validação dos campos obrigatórios
-if (empty($nome) || empty($email) || empty($whatsapp) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+if ($invalidHomePhone) {
+    http_response_code(400);
+    echo json_encode(['success' => false, 'field' => 'whatsapp', 'message' => 'Telefone inválido.']);
+    exit;
+}
+if ($nome === '' || strlen($email) > 150 || !filter_var($email, FILTER_VALIDATE_EMAIL)
+    || ($fromHome ? ($mensagem === '' || $invalidHomeType) : $whatsapp === '')) {
     http_response_code(400);
     echo json_encode([
         'success' => false,
@@ -59,6 +90,7 @@ if (empty($nome) || empty($email) || empty($whatsapp) || !filter_var($email, FIL
 $ip = Security::getClientIp();
 
 try {
+    Schema::up();
     $db = Database::getInstance();
 
     if (Security::isRateLimited($db, 'lead_submit', $ip, 10, 60)) {
@@ -90,7 +122,8 @@ try {
 
     Security::recordRateLimitHit($db, 'lead_submit', $ip);
 
-    // 5. Salva o Lead no banco de dados PRIMEIRO (Fonte da verdade)
+    // 5. Confirma o recebimento somente depois de persistir o lead e seu histórico.
+    $db->beginTransaction();
     $stmt = $db->prepare("
         INSERT INTO leads (nome, email, whatsapp, empresa, tipo_projeto, prazo_orcamento, mensagem, source, status)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'NOVO')
@@ -113,6 +146,7 @@ try {
         VALUES (?, 'STATUS_CHANGED', 'Lead recebido através do formulário do site')
     ");
     $histStmt->execute([$leadId]);
+    $db->commit();
 
     // Monta dados completos para notificação
     $leadData = [
@@ -127,18 +161,24 @@ try {
         'source' => $source
     ];
 
-    // 7. Notifica por e-mail (se falhar, o lead permanece salvo com segurança no banco)
-    Mailer::notifyNewLead($leadData);
-
-    // 8. Envia confirmação automática se estiver ativada
-    Mailer::sendAutoReply($leadData);
+    // Falhas no e-mail não invalidam um lead já salvo no painel.
+    try {
+        Mailer::notifyNewLead($leadData);
+        Mailer::sendAutoReply($leadData);
+    } catch (Throwable $e) {
+        error_log("Lead email error: " . $e->getMessage());
+    }
 
     echo json_encode([
         'success' => true,
+        'received' => true,
         'message' => 'Briefing recebido com sucesso! Nossa equipe entrará em contato em breve.'
     ]);
 
-} catch (Exception $e) {
+} catch (Throwable $e) {
+    if (isset($db) && $db->inTransaction()) {
+        $db->rollBack();
+    }
     error_log("Lead submission error: " . $e->getMessage());
     http_response_code(500);
     echo json_encode([

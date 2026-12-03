@@ -17,33 +17,34 @@ author:
   url: "https://feitojunto.com"
 
 colors:
-  primary: "#FF5A00"
-  primary-active: "#D94800"
-  secondary: "#FF8A4C"
+  primary: "#ABEC00"
+  primary-active: "#96D000"
+  secondary: "#BAF144"
   ink: "#111111"
   body: "#3D3D3D"
   muted: "#8A8A8A"
   hairline: "#2A2A2A"
   canvas: "#090909"
-  surface-soft: "#F4F4EF"
+  surface-soft: "#F4F5F1"
   surface-card: "#141414"
-  on-primary: "#FFFFFF"
+  on-primary: "#111111"
   on-dark: "#FFFFFF"
   scrim: "#090909"
-  accent: "#FF5A00"
+  accent: "#ABEC00"
+  accent-ink: "#3D5900"
   --feito-text-color: "#111111"
   --feito-text-color-2: "#6F6F6F"
   --feito-text-color-3: "#999999"
   --feito-dark: "#090909"
   --feito-dark-soft: "#141414"
-  --feito-orange-soft: "#FF8A4C"
+  --feito-green-soft: "#BAF144"
   background-color: "#090909"
   background-color-2: "#F4F4EF"
   background-color-3: "#EAEAE4"
   background-color-4: "#141414"
   background-color-5: "#242424"
   background-color-6: "#D7D7D0"
-  --token-feito-orange: "#FF5A00"
+  --token-feito-green: "#ABEC00"
   --token-feito-offwhite: "#F4F4EF"
   --token-feito-black: "#090909"
   --token-feito-white: "#FFFFFF"
@@ -293,7 +294,7 @@ brand:
   tagline: "feito junto."
   positioning: "desenvolvimento web para empresas"
   palette:
-    orange: "#FF5A00"
+    green: "#ABEC00"
     black: "#090909"
     offwhite: "#F4F4EF"
     white: "#FFFFFF"
@@ -333,10 +334,10 @@ usage:
 
 ## Overview
 
-**feito. - Desenvolvimento web para empresas** usa uma linguagem visual premium, minimalista e tecnológica, equilibrando preto profundo, off-white e laranja feito. A interface combina espaços amplos, tipografia Satoshi, superfícies de vidro, bordas sutis e contrastes fortes. O sistema abaixo organiza cores, tipografia, espaçamentos, raios, componentes e exemplos de aplicação para orientar criação de interfaces por humanos e ferramentas de IA.
+**feito. - Desenvolvimento web para empresas** usa uma linguagem visual premium, minimalista e tecnológica, equilibrando preto profundo, off-white e verde feito. A interface combina espaços amplos, tipografia Satoshi, superfícies de vidro, bordas sutis e contrastes fortes. O sistema abaixo organiza cores, tipografia, espaçamentos, raios, componentes e exemplos de aplicação para orientar criação de interfaces por humanos e ferramentas de IA.
 
 **Resumo visual:**
-- **Marca/ação:** `{colors.primary}` (`#FF5A00`) deve conduzir CTAs, detalhes de marca, estados ativos e elementos de maior prioridade.
+- **Marca/ação:** `{colors.primary}` (`#ABEC00`) deve conduzir CTAs, detalhes de marca, estados ativos e elementos de maior prioridade.
 - **Base da página:** `{colors.canvas}` (`#090909`) define o fundo principal.
 - **Superfícies:** `{colors.surface-card}` (`#090909`) sustenta cards, painéis e blocos destacados.
 - **Texto principal:** `{colors.ink}` (`#111111`) é usado em superfícies claras; em superfícies escuras, use `{colors.on-dark}` (`#FFFFFF`).
@@ -357,21 +358,22 @@ Use a paleta por papel semântico, não apenas por valor HEX. Isso evita que fer
 
 ### Core roles
 
-- **Primary** (`#FF5A00`): CTAs, links importantes, foco, seleção e principais elementos interativos.
-- **Primary active** (`#D94800`): Hover, pressed, active e variações de maior contraste do primário.
-- **Secondary** (`#FF8A4C`): Apoio visual, chips, ações secundárias e destaques complementares.
-- **Accent** (`#FF8A4C`): Destaques visuais, gradientes, ilustrações e elementos editoriais.
+- **Primary** (`#ABEC00`): CTAs, links importantes, foco, seleção e principais elementos interativos.
+- **Primary active** (`#96D000`): Hover, pressed, active e variações de maior contraste do primário.
+- **Secondary** (`#BAF144`): Apoio visual, chips, ações secundárias e destaques complementares.
+- **Accent** (`#ABEC00`): Destaques visuais e elementos editoriais em superfícies escuras.
+- **Accent ink** (`#3D5900`): Textos e pequenos detalhes sobre superfícies claras.
 - **Canvas** (`#090909`): Fundo principal da página.
 - **Surface** (`#090909`): Cards, painéis, modais e superfícies contidas.
-- **Ink** (`#FF5A00`): Títulos, texto forte e ícones principais.
-- **Body** (`#FF5A00`): Texto de leitura e conteúdo corrente.
+- **Ink** (`#111111`): Títulos, texto forte e ícones principais.
+- **Body** (`#3D3D3D`): Texto de leitura e conteúdo corrente.
 - **Muted** (`#8A8A8A`): Descrições, metadados, placeholders e textos de baixa ênfase.
 - **Border** (`#2A2A2A`): Divisórias, bordas, outlines e separadores.
 
 ### Supporting tokens
 
-- **`{colors.surface-soft}`** (`#FAFAFA`): Superfícies suaves e áreas secundárias.
-- **`{colors.on-primary}`** (`#ffffff`): Texto sobre fundo primário.
+- **`{colors.surface-soft}`** (`#F4F5F1`): Superfícies suaves e áreas secundárias.
+- **`{colors.on-primary}`** (`#111111`): Texto sobre fundo primário.
 - **`{colors.on-dark}`** (`#ffffff`): Cor detectada no site.
 - **`{colors.scrim}`** (`#090909`): Cor detectada no site.
 - **`{colors.--framer-text-color}`** (`#52525B`): Cor detectada no site.
@@ -736,14 +738,14 @@ Use esta seção como instrução direta para ChatGPT, Claude, v0, Lovable, Bolt
 
 ### Quick Token Reference
 
-- **Primary CTA:** `{colors.primary}` (`#FF5A00`)
-- **Primary text / headings:** `{colors.ink}` (`#FF5A00`)
-- **Body text:** `{colors.body}` (`#FF5A00`)
+- **Primary CTA:** `{colors.primary}` (`#ABEC00`)
+- **Primary text / headings:** `{colors.ink}` (`#111111`)
+- **Body text:** `{colors.body}` (`#3D3D3D`)
 - **Secondary text:** `{colors.muted}` (`#8A8A8A`)
 - **Background:** `{colors.canvas}` (`#090909`)
 - **Card surface:** `{colors.surface-card}` (`#090909`)
 - **Borders:** `{colors.hairline}` (`#2A2A2A`)
-- **Focus / active states:** `{colors.primary-active}` (`#D94800`)
+- **Focus / active states:** `{colors.primary-active}` (`#96D000`)
 
 ### Generation Rules
 
@@ -773,7 +775,7 @@ Use esta seção como instrução direta para ChatGPT, Claude, v0, Lovable, Bolt
 - Use **Satoshi** em todos os textos da interface.
 - Priorize preto profundo (`#090909`) em hero, projetos e blocos de maior impacto.
 - Use off-white (`#F4F4EF`) para criar respiro e equilibrar a experiência.
-- Use laranja feito. (`#FF5A00`) como detalhe de marca e CTA, evitando saturar a interface.
+- Use verde feito. (`#ABEC00`) como detalhe de marca e CTA, evitando saturar a interface.
 - Branco (`#FFFFFF`) deve ser usado para texto sobre fundos escuros e CTAs de alto contraste.
 - Use bordas finas e discretas para sugerir profundidade sem depender de sombras pesadas.
 - O efeito liquid glass deve ser sutil: transparência, blur, highlights e bordas suaves, sem transformar toda a interface em vidro.

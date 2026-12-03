@@ -74,7 +74,7 @@
   color: var(--accent);
   padding: 2px 8px;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(255, 90, 0, 0.25);
+  border: 1px solid rgba(171, 236, 0, 0.25);
 }
 
 .admin-sidebar__nav {
@@ -235,9 +235,7 @@
 .admin-topbar {
   height: 68px;
   padding: 0 32px;
-  background-color: rgba(9, 9, 9, 0.85);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background-color: var(--bg-dark);
   border-bottom: 1px solid var(--hairline);
   display: flex;
   align-items: center;
