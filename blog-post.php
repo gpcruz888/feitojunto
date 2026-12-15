@@ -140,7 +140,7 @@ require_once __DIR__ . '/includes/header.php';
         ?>
         <?php if (!empty($coverSrc)): ?>
         <div class="blog-article__cover">
-          <img src="<?php echo Helpers::e($coverSrc); ?>" alt="<?php echo Helpers::e($post['title']); ?>" loading="eager">
+          <img src="<?php echo Helpers::e($coverSrc); ?>" alt="<?php echo Helpers::e(trim((string)($post['cover_alt'] ?? '')) !== '' ? $post['cover_alt'] : $post['title']); ?>" loading="eager" fetchpriority="high">
         </div>
         <?php endif; ?>
       <?php endif; ?>

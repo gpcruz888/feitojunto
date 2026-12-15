@@ -98,6 +98,7 @@ class Schema {
                 excerpt TEXT,
                 content TEXT,
                 cover_image TEXT,
+                cover_alt TEXT,
                 status TEXT NOT NULL DEFAULT 'RASCUNHO',
                 seo_title TEXT,
                 seo_description TEXT,
@@ -189,6 +190,7 @@ class Schema {
 
         // Migrações incrementais de colunas em bancos existentes
         self::migrateAdminColumns($db);
+        self::migratePostColumns($db);
 
         // Seed inicial
         self::seed($db);
@@ -222,6 +224,20 @@ class Schema {
             if (!isset($existing[$column])) {
                 $db->exec("ALTER TABLE admins ADD COLUMN {$column} {$definition}");
             }
+        }
+    }
+
+    private static function migratePostColumns(PDO $db): void {
+        if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql') {
+            $cols = array_column($db->query("SHOW COLUMNS FROM posts")->fetchAll(), 'Field');
+        } else {
+            $cols = array_column($db->query("PRAGMA table_info(posts)")->fetchAll(), 'name');
+        }
+        $cols = array_map('strtolower', $cols);
+
+        // Texto alternativo da capa: descreve a imagem, não repete o título.
+        if (!in_array('cover_alt', $cols, true)) {
+            $db->exec("ALTER TABLE posts ADD COLUMN cover_alt TEXT");
         }
     }
 

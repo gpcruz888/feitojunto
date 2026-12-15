@@ -32,6 +32,9 @@ if (!isset($pageDescription)) {
   <?php if (!empty($homeEditorial)): ?>
     <link rel="stylesheet" href="/css/components/home-editorial.css?v=<?= filemtime(__DIR__ . '/../css/components/home-editorial.css') ?>">
   <?php endif; ?>
+  <?php if (($bodyClass ?? '') === 'blog-post-page'): ?>
+    <link rel="stylesheet" href="/css/components/blog-article.css?v=<?= filemtime(__DIR__ . '/../css/components/blog-article.css') ?>">
+  <?php endif; ?>
   <link rel="icon" type="image/png" href="/assets/favicon.png?v=4">
   <link rel="apple-touch-icon" href="/assets/favicon.png?v=4">
 </head>

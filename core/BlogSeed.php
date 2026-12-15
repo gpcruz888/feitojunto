@@ -33,6 +33,30 @@ class BlogSeed {
         foreach (self::posts() as $post) {
             self::upsertPost($db, $adminId, $catId, $post);
         }
+
+        // Artigos em arquivos próprios (core/blog-posts/<slug>.php). O nome do
+        // arquivo é o slug: só carrega o conteúdo dos que ainda não existem.
+        $existing = $db->query("SELECT slug FROM posts")->fetchAll(PDO::FETCH_COLUMN);
+        $existing = array_flip(array_map('strval', $existing));
+        foreach (glob(__DIR__ . '/blog-posts/*.php') ?: [] as $file) {
+            if (isset($existing[basename($file, '.php')])) {
+                continue;
+            }
+            $post = require $file;
+            if (is_array($post)) {
+                self::upsertPost($db, $adminId, self::categoryId($db, $post['category'] ?? null, $catId), $post);
+            }
+        }
+    }
+
+    private static function categoryId(PDO $db, ?string $slug, int $fallback): int {
+        if ($slug === null || $slug === '') {
+            return $fallback;
+        }
+        $stmt = $db->prepare("SELECT id FROM categories WHERE slug = ? LIMIT 1");
+        $stmt->execute([$slug]);
+        $id = (int)$stmt->fetchColumn();
+        return $id > 0 ? $id : $fallback;
     }
 
     private static function upsertPost(PDO $db, int $adminId, int $catId, array $post): void {
@@ -46,10 +70,10 @@ class BlogSeed {
         } else {
             $ins = $db->prepare("
                 INSERT INTO posts (
-                    author_id, category_id, title, slug, excerpt, content, cover_image,
+                    author_id, category_id, title, slug, excerpt, content, cover_image, cover_alt,
                     status, seo_title, seo_description, og_title, og_description, og_image,
                     published_at, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, 'PUBLICADO', ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PUBLICADO', ?, ?, ?, ?, ?, ?, ?, ?)
             ");
             $ins->execute([
                 $adminId,
@@ -59,6 +83,7 @@ class BlogSeed {
                 $post['excerpt'],
                 $post['content'],
                 $post['cover_image'],
+                $post['cover_alt'] ?? null,
                 $post['seo_title'],
                 $post['seo_description'],
                 $post['seo_title'],
