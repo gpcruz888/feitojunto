@@ -89,7 +89,6 @@ require_once __DIR__ . '/includes/header.php';
 <?php require __DIR__ . '/includes/home/services.php'; ?>
 
 <?php require __DIR__ . '/includes/home/works.php'; ?>
-<?php require __DIR__ . '/includes/home/portfolio.php'; ?>
 <?php require __DIR__ . '/includes/home/marquee.php'; ?>
 <?php require __DIR__ . '/includes/home/why.php'; ?>
 

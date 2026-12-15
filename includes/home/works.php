@@ -4,7 +4,7 @@
       <h2 class="home-editorial__title chapter-title reveal" id="projetos-titulo">alguns trabalhos<br> feitos<span>.</span></h2>
       <div class="work-intro__aside reveal reveal-d1">
         <p class="home-editorial__lead">diferentes negócios, diferentes desafios. conheça alguns dos projetos que construímos.</p>
-        <a class="home-editorial__link" href="#portfolio">ver todos os projetos</a>
+        <a class="home-editorial__link home-editorial__link--out" href="https://api.whatsapp.com/send/?phone=5511946898620&amp;text=Ol%C3%A1%2C+Gabriel%21+Vim+pelo+site+do+feito+junto+e+gostaria+de+conversar+sobre+um+projeto+para+minha+empresa.&amp;type=phone_number&amp;app_absent=0" target="_blank" rel="noopener">pedir portfólio completo</a>
       </div>
     </header>
 
