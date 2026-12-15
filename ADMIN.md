@@ -15,19 +15,21 @@ O sistema administrativo foi concebido para ser integrado organicamente à estru
 
 ---
 
-## 2. Acesso Inicial & Credenciais Padrão
+## 2. Acesso Inicial & Credenciais
 
-O sistema possui inicialização automática (*Zero-Config Migrations*). No primeiro acesso a qualquer rota `/admin`, as tabelas e o administrador inicial são gerados com segurança.
+O sistema possui inicialização automática (*Zero-Config Migrations*), mas **não cria nenhuma senha padrão fixa no código**.
 
-| Parâmetro | Valor Inicial |
-| :--- | :--- |
-| **URL do Painel** | `https://seusite.com/admin` ou `http://localhost/admin` |
-| **E-mail do Administrador** | `admin@feitojunto.com` |
-| **Senha Padrão** | `FeitoAdmin@2026!` |
-| **Nível de Acesso** | `SUPER_ADMIN` |
+Antes do primeiro acesso em um banco novo, configure no arquivo `.env` do servidor:
+
+```env
+ADMIN_INITIAL_EMAIL=admin@feitojunto.com
+ADMIN_INITIAL_PASSWORD=SuaSenhaForteAqui!2026
+```
+
+A senha inicial precisa atender à política de senha forte (mínimo de 12 caracteres, com letra maiúscula, minúscula, número e símbolo). No primeiro login, o painel exige automaticamente a troca para uma senha pessoal.
 
 > [!IMPORTANT]
-> **Recomendação de Segurança:** Após o primeiro login, acesse o menu **Administradores**, edite a sua conta e altere a senha padrão para uma senha pessoal forte.
+> **Recomendação de Segurança:** Após alterar a senha inicial, abra **Minha Segurança (2FA)** no menu lateral e ative a verificação em duas etapas com seu app autenticador (Google Authenticator, Authy, 1Password etc.), guardando os códigos de recuperação em local seguro.
 
 ---
 

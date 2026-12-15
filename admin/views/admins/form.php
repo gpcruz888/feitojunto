@@ -46,8 +46,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (empty($name) || empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errorMessage = 'Preencha o nome e um e-mail válido.';
-        } elseif (!$isEditing && (empty($password) || strlen($password) < 8 || strlen($password) > 128)) {
-            $errorMessage = 'Para novos usuários, a senha deve ter entre 8 e 128 caracteres.';
+        } elseif (!$isEditing && ($policyError = Security::validateStrongPassword($password)) !== null) {
+            $errorMessage = $policyError;
         } elseif ($isEditing && $targetId === Auth::id() && ($status === 'INATIVO' || $role !== 'SUPER_ADMIN')) {
             $errorMessage = 'Por segurança, você não pode desativar ou remover o nível de Super Administrador da sua própria conta.';
         } else {
@@ -64,12 +64,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 if ($isEditing) {
                     if (!empty($password)) {
-                        if (strlen($password) < 8) {
-                            $errorMessage = 'A nova senha deve ter pelo menos 8 caracteres.';
+                        if (($policyError = Security::validateStrongPassword($password)) !== null) {
+                            $errorMessage = $policyError;
                         } else {
                             $hash = password_hash($password, PASSWORD_DEFAULT);
-                            $stmt = $db->prepare("UPDATE admins SET name = ?, email = ?, role = ?, status = ?, password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?");
-                            $stmt->execute([$name, $email, $role, $status, $hash, $targetId]);
+                            $mustChange = ($targetId === Auth::id()) ? 0 : 1;
+                            $stmt = $db->prepare("UPDATE admins SET name = ?, email = ?, role = ?, status = ?, password_hash = ?, must_change_password = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?");
+                            $stmt->execute([$name, $email, $role, $status, $hash, $mustChange, $targetId]);
                             $successMessage = 'Dados e senha do administrador atualizados!';
                         }
                     } else {
@@ -80,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     Logger::log('ADMIN_UPDATED', 'admin', $targetId, "Dados do admin #{$targetId} atualizados");
                 } else {
                     $hash = password_hash($password, PASSWORD_DEFAULT);
-                    $stmt = $db->prepare("INSERT INTO admins (name, email, password_hash, role, status) VALUES (?, ?, ?, ?, ?)");
+                    $stmt = $db->prepare("INSERT INTO admins (name, email, password_hash, role, status, must_change_password) VALUES (?, ?, ?, ?, ?, 1)");
                     $stmt->execute([$name, $email, $hash, $role, $status]);
                     $newId = (int)$db->lastInsertId();
 
@@ -178,9 +179,9 @@ require_once __DIR__ . '/../layout/header.php';
         name="password" 
         class="admin-input" 
         placeholder="••••••••••••" 
-        <?php echo $isEditing ? '' : 'required minlength="8"'; ?>
+        <?php echo $isEditing ? '' : 'required minlength="12" maxlength="128"'; ?>
       >
-      <div class="admin-input-hint">Mínimo de 8 caracteres. Utilize letras, números e símbolos para segurança.</div>
+      <div class="admin-input-hint">Mínimo de 12 caracteres, incluindo maiúsculas, minúsculas, números e símbolos.</div>
     </div>
 
     <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 12px;">

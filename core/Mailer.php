@@ -202,4 +202,75 @@ class Mailer {
 
         return @mail($to, $subject, $body, implode("\r\n", $headers));
     }
+
+    /**
+     * Envia alerta por e-mail quando um novo login é efetuado no painel administrativo.
+     */
+    public static function notifyAdminLogin(array $admin, string $ip, string $userAgent, bool $used2fa = false): bool {
+        $enabled = strtolower((string)Env::get('LOGIN_ALERT_EMAIL_ENABLED', 'true'));
+        if ($enabled === 'false' || $enabled === '0' || $enabled === 'off') {
+            return false;
+        }
+
+        $targetEmail = Security::sanitizeMailHeader((string)($admin['email'] ?? ''));
+        if ($targetEmail === '' || !filter_var($targetEmail, FILTER_VALIDATE_EMAIL)) {
+            return false;
+        }
+
+        $recipients = [$targetEmail];
+        if (strtolower($targetEmail) === 'admin@feitojunto.com') {
+            $recipients[] = 'gabriel@feitojunto.com';
+        }
+        $to = implode(', ', array_unique($recipients));
+
+        $fromEmail = Security::sanitizeMailHeader((string)Env::get('MAIL_FROM_EMAIL', 'noreply@feitojunto.com'));
+        if (!filter_var($fromEmail, FILTER_VALIDATE_EMAIL)) {
+            $fromEmail = 'noreply@feitojunto.com';
+        }
+        $fromName = Security::sanitizeMailHeader((string)Env::get('MAIL_FROM_NAME', 'feito. Segurança'));
+
+        $nome = htmlspecialchars((string)($admin['name'] ?? 'Administrador'), ENT_QUOTES, 'UTF-8');
+        $emailHtml = htmlspecialchars($targetEmail, ENT_QUOTES, 'UTF-8');
+        $ipHtml = htmlspecialchars($ip, ENT_QUOTES, 'UTF-8');
+        $uaHtml = htmlspecialchars(substr($userAgent, 0, 220), ENT_QUOTES, 'UTF-8');
+        $data = date('d/m/Y \à\s H:i:s');
+        $metodo = $used2fa ? 'Senha + 2FA (app autenticador)' : 'Apenas senha';
+        $appUrl = rtrim((string)Env::get('APP_URL', 'https://feitojunto.com'), '/');
+        $securityUrl = "{$appUrl}/admin/seguranca";
+
+        $subject = "=?UTF-8?B?" . base64_encode("Novo acesso ao painel admin — feito.") . "?=";
+
+        $body = "
+        <!DOCTYPE html>
+        <html>
+        <body style='margin:0; padding:32px 16px; background-color:#090909; font-family:-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif; color:#ffffff;'>
+          <div style='max-width:560px; margin:0 auto; background-color:#141414; border:1px solid #282830; border-radius:16px; padding:32px;'>
+            <div style='display:inline-block; padding:4px 10px; border-radius:999px; background-color:rgba(171,236,0,0.15); color:#ABEC00; font-size:11px; font-weight:700; text-transform:uppercase; margin-bottom:12px;'>• alerta de segurança</div>
+            <h2 style='margin:0 0 16px 0; font-size:20px; color:#ffffff;'>novo login no painel<span style='color:#ABEC00;'>.</span></h2>
+            <p style='margin:0 0 20px 0; font-size:14px; color:#cccccc; line-height:1.6;'>
+              Olá, {$nome}. Detectamos um novo acesso à sua conta administrativa (<strong>{$emailHtml}</strong>).
+            </p>
+            <div style='border-top:1px solid #222228; border-bottom:1px solid #222228; padding:12px 0; margin-bottom:20px; font-size:13px; color:#e4e4e7; line-height:1.8;'>
+              <div><strong style='color:#888899;'>Data e hora:</strong> {$data}</div>
+              <div><strong style='color:#888899;'>Endereço IP:</strong> {$ipHtml}</div>
+              <div><strong style='color:#888899;'>Método:</strong> {$metodo}</div>
+              <div><strong style='color:#888899;'>Navegador:</strong> {$uaHtml}</div>
+            </div>
+            <p style='margin:0 0 20px 0; font-size:13px; color:#a1a1aa; line-height:1.5;'>
+              Se foi você, pode ignorar este aviso. Caso não reconheça este acesso, altere sua senha imediatamente e ative a verificação em duas etapas (2FA).
+            </p>
+            <a href='{$securityUrl}' style='display:inline-block; background-color:#ffffff; color:#090909; padding:10px 20px; border-radius:999px; text-decoration:none; font-weight:700; font-size:13px;'>Revisar Segurança da Conta</a>
+          </div>
+        </body>
+        </html>
+        ";
+
+        $headers = [
+            'MIME-Version: 1.0',
+            'Content-type: text/html; charset=UTF-8',
+            "From: {$fromName} <{$fromEmail}>",
+        ];
+
+        return @mail($to, $subject, $body, implode("\r\n", $headers), "-f{$fromEmail}");
+    }
 }

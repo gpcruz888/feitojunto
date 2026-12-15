@@ -87,10 +87,16 @@ if (!empty($user['name'])) {
       </ul>
     </div>
 
-    <?php if ($isSuper): ?>
     <div>
       <div class="admin-nav__group-label">Sistema & Segurança</div>
       <ul class="admin-nav__list">
+        <li>
+          <a href="/admin/seguranca" class="admin-nav__link <?php echo $currentRoute === 'seguranca' ? 'is-active' : ''; ?>">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Minha Segurança (2FA)
+          </a>
+        </li>
+        <?php if ($isSuper): ?>
         <li>
           <a href="/admin/admins" class="admin-nav__link <?php echo str_starts_with($currentRoute, 'admins') ? 'is-active' : ''; ?>">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -109,9 +115,9 @@ if (!empty($user['name'])) {
             Logs de Auditoria
           </a>
         </li>
+        <?php endif; ?>
       </ul>
     </div>
-    <?php endif; ?>
   </nav>
 
   <div class="admin-sidebar__footer">

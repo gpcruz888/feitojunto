@@ -6,6 +6,8 @@
 require_once __DIR__ . '/Database.php';
 require_once __DIR__ . '/Helpers.php';
 require_once __DIR__ . '/BlogSeed.php';
+require_once __DIR__ . '/Env.php';
+require_once __DIR__ . '/Security.php';
 
 class Schema {
     public static function up(): void {
@@ -20,6 +22,11 @@ class Schema {
                 password_hash TEXT NOT NULL,
                 role TEXT NOT NULL DEFAULT 'EDITOR',
                 status TEXT NOT NULL DEFAULT 'ATIVO',
+                must_change_password INTEGER NOT NULL DEFAULT 0,
+                totp_secret TEXT,
+                totp_enabled INTEGER NOT NULL DEFAULT 0,
+                totp_last_step INTEGER,
+                totp_recovery_codes TEXT,
                 password_reset_token TEXT,
                 password_reset_expires_at DATETIME,
                 last_login_at DATETIME,
@@ -180,60 +187,64 @@ class Schema {
         $db->exec("CREATE INDEX IF NOT EXISTS idx_pv_viewed ON page_views(viewed_at);");
         $db->exec("CREATE INDEX IF NOT EXISTS idx_pv_session ON page_views(session_id);");
 
+        // Migrações incrementais de colunas em bancos existentes
+        self::migrateAdminColumns($db);
+
         // Seed inicial
         self::seed($db);
     }
 
+    private static function migrateAdminColumns(PDO $db): void {
+        $driver = $db->getAttribute(PDO::ATTR_DRIVER_NAME);
+        $existing = [];
+
+        if ($driver === 'mysql') {
+            $cols = $db->query("SHOW COLUMNS FROM admins")->fetchAll();
+            foreach ($cols as $col) {
+                $existing[strtolower((string)$col['Field'])] = true;
+            }
+        } else {
+            $cols = $db->query("PRAGMA table_info(admins)")->fetchAll();
+            foreach ($cols as $col) {
+                $existing[strtolower((string)$col['name'])] = true;
+            }
+        }
+
+        $additions = [
+            'must_change_password' => 'INTEGER NOT NULL DEFAULT 0',
+            'totp_secret'          => 'TEXT',
+            'totp_enabled'         => 'INTEGER NOT NULL DEFAULT 0',
+            'totp_last_step'       => 'INTEGER',
+            'totp_recovery_codes'  => 'TEXT',
+        ];
+
+        foreach ($additions as $column => $definition) {
+            if (!isset($existing[$column])) {
+                $db->exec("ALTER TABLE admins ADD COLUMN {$column} {$definition}");
+            }
+        }
+    }
+
     private static function seed(PDO $db): void {
-        // Seed Administrador Padrão se não existir nenhum
+        // Seed Administrador Inicial somente quando o banco não possui nenhum admin
+        // e uma senha forte foi explicitamente definida em ADMIN_INITIAL_PASSWORD (.env)
         $stmt = $db->query("SELECT COUNT(*) as total FROM admins");
         $adminCount = (int)$stmt->fetchColumn();
 
         if ($adminCount === 0) {
-            $defaultPass = (string)Env::get('ADMIN_INITIAL_PASSWORD', 'FeitoAdmin@2026!');
-            $defaultEmail = (string)Env::get('ADMIN_INITIAL_EMAIL', 'admin@feitojunto.com');
-            $hash = password_hash($defaultPass, PASSWORD_DEFAULT);
-            $insert = $db->prepare("
-                INSERT INTO admins (name, email, password_hash, role, status)
-                VALUES (?, ?, ?, 'SUPER_ADMIN', 'ATIVO')
-            ");
-            $insert->execute(['Gabriel - feito.', $defaultEmail, $hash]);
-        }
+            $defaultPass = trim((string)Env::get('ADMIN_INITIAL_PASSWORD', ''));
+            $defaultEmail = trim((string)Env::get('ADMIN_INITIAL_EMAIL', 'admin@feitojunto.com'));
 
-        // Migração única de redefinição de acesso administrativo (executa apenas 1 vez por banco)
-        $recStmt = $db->prepare("SELECT value FROM settings WHERE key = 'admin_recovery_v1'");
-        $recStmt->execute();
-        if ($recStmt->fetchColumn() !== '1') {
-            $resetPass = (string)Env::get('ADMIN_INITIAL_PASSWORD', 'FeitoAdmin@2026!');
-            $resetHash = password_hash($resetPass, PASSWORD_DEFAULT);
-
-            foreach (['admin@feitojunto.com', 'gabriel@feitojunto.com'] as $admEmail) {
-                $chk = $db->prepare("SELECT id FROM admins WHERE LOWER(email) = LOWER(?) LIMIT 1");
-                $chk->execute([$admEmail]);
-                $existingId = $chk->fetchColumn();
-
-                if ($existingId) {
-                    $upAdm = $db->prepare("
-                        UPDATE admins
-                        SET password_hash = ?, role = 'SUPER_ADMIN', status = 'ATIVO', updated_at = CURRENT_TIMESTAMP
-                        WHERE id = ?
-                    ");
-                    $upAdm->execute([$resetHash, $existingId]);
-                } else {
-                    $insAdm = $db->prepare("
-                        INSERT INTO admins (name, email, password_hash, role, status)
-                        VALUES ('Gabriel - feito.', ?, ?, 'SUPER_ADMIN', 'ATIVO')
-                    ");
-                    $insAdm->execute([$admEmail, $resetHash]);
-                }
+            if ($defaultPass !== '' && filter_var($defaultEmail, FILTER_VALIDATE_EMAIL) && Security::validateStrongPassword($defaultPass) === null) {
+                $hash = password_hash($defaultPass, PASSWORD_DEFAULT);
+                $insert = $db->prepare("
+                    INSERT INTO admins (name, email, password_hash, role, status, must_change_password)
+                    VALUES (?, ?, ?, 'SUPER_ADMIN', 'ATIVO', 1)
+                ");
+                $insert->execute(['Gabriel - feito.', $defaultEmail, $hash]);
+            } elseif ($defaultPass !== '') {
+                error_log("Seed de administrador ignorado: ADMIN_INITIAL_PASSWORD não atende à política de senha forte.");
             }
-
-            // Limpa eventuais bloqueios temporários de tentativas anteriores
-            $db->exec("DELETE FROM login_attempts WHERE email NOT LIKE 'rl:%'");
-
-            $db->exec("DELETE FROM settings WHERE key = 'admin_recovery_v1'");
-            $markDone = $db->prepare("INSERT INTO settings (key, value) VALUES ('admin_recovery_v1', '1')");
-            $markDone->execute();
         }
 
         // Seed Categorias Padrão

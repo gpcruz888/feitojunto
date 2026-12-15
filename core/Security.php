@@ -171,6 +171,35 @@ class Security {
     }
 
     /**
+     * Valida política de senha forte para contas administrativas.
+     * Retorna mensagem de erro ou null se válida.
+     */
+    public static function validateStrongPassword(string $password): ?string {
+        $len = strlen($password);
+        if ($len < 12 || $len > 128) {
+            return 'A senha deve ter entre 12 e 128 caracteres.';
+        }
+        if (
+            !preg_match('/[a-z]/', $password) ||
+            !preg_match('/[A-Z]/', $password) ||
+            !preg_match('/[0-9]/', $password) ||
+            !preg_match('/[^a-zA-Z0-9]/', $password)
+        ) {
+            return 'A senha deve conter letras maiúsculas, minúsculas, números e símbolos.';
+        }
+        $blocked = [
+            'feitoadmin@2026!',
+            'altereestasenhaforte!2026',
+            'admin@2026!',
+            'password123!',
+        ];
+        if (in_array(strtolower($password), $blocked, true)) {
+            return 'Escolha uma senha pessoal; senhas padrão não são permitidas.';
+        }
+        return null;
+    }
+
+    /**
      * Verifica se um identificador excedeu o limite de requisições na janela de tempo (em minutos)
      */
     public static function isRateLimited(PDO $db, string $scope, string $identifier, int $maxAttempts, int $windowMinutes): bool {

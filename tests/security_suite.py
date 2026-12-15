@@ -101,6 +101,7 @@ class SecurityTestSuite:
             "admin/views/dashboard.php",
             "admin/views/settings.php",
             "admin/views/logs.php",
+            "admin/views/security.php",
             "admin/views/layout/header.php",
             "admin/views/layout/sidebar.php",
             "admin/views/leads/index.php",
@@ -138,8 +139,17 @@ class SecurityTestSuite:
 
         auth_php = (ROOT / "core/Auth.php").read_text(encoding="utf-8")
         self.assert_true(
-            "SELECT id, name, email, role, status FROM admins WHERE id = ? LIMIT 1" in auth_php,
-            "Auth::check() revalida status ATIVO e role no banco de dados",
+            "SELECT id, name, email, role, status, must_change_password, totp_enabled FROM admins WHERE id = ? LIMIT 1" in auth_php,
+            "Auth::check() revalida status ATIVO, role e flags de segurança no banco de dados",
+        )
+        self.assert_true(
+            "SESSION_IDLE_MINUTES" in auth_php and "verifyTwoFactor" in auth_php,
+            "Auth implementa expiração por inatividade e verificação em duas etapas (2FA)",
+        )
+        schema_php = (ROOT / "core/Schema.php").read_text(encoding="utf-8")
+        self.assert_true(
+            "FeitoAdmin@2026!" not in schema_php and "admin_recovery_v1" not in schema_php,
+            "core/Schema.php não possui senha padrão fixa nem rotina de reset automático",
         )
         self.assert_true(
             "hash('sha256', $rawToken)" in (ROOT / "admin/auth/reset-password.php").read_text(encoding="utf-8"),
@@ -153,6 +163,9 @@ class SecurityTestSuite:
             "admin/api/upload.php",
             "admin/auth/login.php",
             "admin/auth/logout.php",
+            "admin/auth/verify-2fa.php",
+            "admin/auth/change-password.php",
+            "admin/views/security.php",
             "admin/auth/reset-password.php",
             "admin/views/settings.php",
             "admin/views/leads/view.php",

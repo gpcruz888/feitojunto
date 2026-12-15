@@ -223,7 +223,7 @@ body:has(.home-editorial) { overflow-x: clip; }
    direita; a ficha fica na coluna estreita à esquerda.
    ============================================================ */
 
-.home-vision { padding-top: clamp(88px, 11vw, 168px); padding-bottom: 0; }
+.home-vision { padding-top: clamp(88px, 11vw, 168px); padding-bottom: clamp(88px, 10vw, 152px); }
 
 .work-intro {
   display: grid;

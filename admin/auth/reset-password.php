@@ -57,8 +57,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $newPass = (string)$_POST['new_password'];
             $confirmPass = (string)($_POST['confirm_password'] ?? '');
 
-            if (strlen($newPass) < 8 || strlen($newPass) > 128) {
-                $message = 'A nova senha deve ter entre 8 e 128 caracteres.';
+            if (($policyError = Security::validateStrongPassword($newPass)) !== null) {
+                $message = $policyError;
                 $messageType = 'error';
             } elseif ($newPass !== $confirmPass) {
                 $message = 'As senhas digitadas não coincidem.';
@@ -68,6 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $up = $db->prepare("
                     UPDATE admins 
                     SET password_hash = ?, 
+                        must_change_password = 0,
                         password_reset_token = NULL, 
                         password_reset_expires_at = NULL,
                         updated_at = CURRENT_TIMESTAMP
@@ -162,12 +163,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <form method="POST" class="admin-form">
         <?php echo Csrf::input(); ?>
         <div>
-          <label class="admin-label" for="new_password">Nova Senha (mínimo 8 caracteres)</label>
-          <input type="password" id="new_password" name="new_password" class="admin-input" required minlength="8" autofocus>
+          <label class="admin-label" for="new_password">Nova Senha (mín. 12 caracteres, maiúscula, minúscula, número e símbolo)</label>
+          <input type="password" id="new_password" name="new_password" class="admin-input" required minlength="12" maxlength="128" autofocus>
         </div>
         <div>
           <label class="admin-label" for="confirm_password">Confirme a Nova Senha</label>
-          <input type="password" id="confirm_password" name="confirm_password" class="admin-input" required minlength="8">
+          <input type="password" id="confirm_password" name="confirm_password" class="admin-input" required minlength="12" maxlength="128">
         </div>
         <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Salvar Nova Senha</button>
       </form>

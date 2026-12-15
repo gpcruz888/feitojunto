@@ -14,14 +14,31 @@ try {
     error_log("Schema initialization in login failed: " . $e->getMessage());
 }
 
-// Se já estiver logado, redireciona para o dashboard
+// Se já estiver logado, redireciona para o dashboard (ou troca obrigatória de senha)
 if (Auth::check()) {
-    header('Location: /admin/dashboard');
+    header('Location: ' . (Auth::mustChangePassword() ? '/admin/alterar-senha' : '/admin/dashboard'));
     exit;
 }
 
 $errorMessage = '';
+$infoMessage = '';
 $emailInput = '';
+
+$reason = (string)($_GET['reason'] ?? '');
+if ($reason === 'idle') {
+    $infoMessage = 'Sua sessão foi encerrada por inatividade. Faça login novamente.';
+} elseif ($reason === 'expired') {
+    $infoMessage = 'Sua sessão expirou. Faça login novamente.';
+} elseif ($reason === '2fa_expired') {
+    $infoMessage = 'A verificação em duas etapas expirou. Faça login novamente.';
+}
+
+$hasAnyAdmin = true;
+try {
+    $hasAnyAdmin = (int)Database::getInstance()->query("SELECT COUNT(*) FROM admins")->fetchColumn() > 0;
+} catch (Exception $e) {
+    $hasAnyAdmin = true;
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!Csrf::validate()) {
@@ -35,7 +52,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $result = Auth::attempt($emailInput, $password);
             if ($result['success']) {
-                header('Location: /admin/dashboard');
+                if (!empty($result['requires_2fa'])) {
+                    header('Location: /admin/verificar-2fa');
+                } elseif (!empty($result['must_change_password'])) {
+                    header('Location: /admin/alterar-senha');
+                } else {
+                    header('Location: /admin/dashboard');
+                }
                 exit;
             } else {
                 $errorMessage = $result['message'];
@@ -71,6 +94,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <h2 class="admin-login-title">Área Administrativa<span style="color: var(--accent);">.</span></h2>
     <p class="admin-login-desc">Entre com suas credenciais seguras para gerenciar o site e leads.</p>
+
+    <?php if (!$hasAnyAdmin): ?>
+      <div class="admin-alert admin-alert--error">
+        <span>Nenhum administrador configurado ainda. Defina uma senha forte em <code>ADMIN_INITIAL_PASSWORD</code> no arquivo <code>.env</code> do servidor e recarregue esta página.</span>
+      </div>
+    <?php elseif (!empty($infoMessage) && empty($errorMessage)): ?>
+      <div class="admin-alert admin-alert--error">
+        <span><?php echo Helpers::e($infoMessage); ?></span>
+      </div>
+    <?php endif; ?>
 
     <?php if (!empty($errorMessage)): ?>
       <div class="admin-alert admin-alert--error">

@@ -67,6 +67,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
         }
+
+        if ($action === 'reset_2fa' && $targetId > 0) {
+            if ($targetId === $currentId) {
+                $message = 'Para desativar seu próprio 2FA, use a tela Minha Segurança.';
+                $messageType = 'error';
+            } else {
+                $up = $db->prepare("UPDATE admins SET totp_secret = NULL, totp_enabled = 0, totp_last_step = NULL, totp_recovery_codes = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?");
+                $up->execute([$targetId]);
+                Logger::log('ADMIN_2FA_RESET', 'admin', $targetId, "2FA do admin #{$targetId} redefinido por Super Admin");
+                $message = 'Verificação em duas etapas removida para este administrador.';
+                $messageType = 'success';
+            }
+        }
     }
 }
 
@@ -102,6 +115,7 @@ require_once __DIR__ . '/../layout/header.php';
           <th>Nome</th>
           <th>E-mail</th>
           <th>Função / Nível</th>
+          <th>2FA</th>
           <th>Status</th>
           <th>Último Acesso</th>
           <th>Criado em</th>
@@ -128,6 +142,13 @@ require_once __DIR__ . '/../layout/header.php';
               </span>
             </td>
             <td>
+              <?php if (!empty($adm['totp_enabled'])): ?>
+                <span class="admin-badge" style="background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3);">Ativo</span>
+              <?php else: ?>
+                <span class="admin-badge" style="background: rgba(255, 255, 255, 0.05); color: var(--text-white-40);">Inativo</span>
+              <?php endif; ?>
+            </td>
+            <td>
               <?php if ($adm['status'] === 'ATIVO'): ?>
                 <span class="admin-badge" style="background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3);">Ativo</span>
               <?php else: ?>
@@ -148,6 +169,18 @@ require_once __DIR__ . '/../layout/header.php';
                 </a>
 
                 <?php if (!$isMe): ?>
+                  <?php if (!empty($adm['totp_enabled'])): ?>
+                    <!-- Resetar 2FA -->
+                    <form method="POST" style="margin: 0; display: inline;">
+                      <?php echo Csrf::input(); ?>
+                      <input type="hidden" name="action" value="reset_2fa">
+                      <input type="hidden" name="admin_id" value="<?php echo $adm['id']; ?>">
+                      <button type="submit" class="admin-action-btn" title="Remover 2FA do usuário" data-confirm="Remover a verificação em duas etapas (2FA) deste administrador?">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+                      </button>
+                    </form>
+                  <?php endif; ?>
+
                   <!-- Alternar Status -->
                   <form method="POST" style="margin: 0; display: inline;">
                     <?php echo Csrf::input(); ?>

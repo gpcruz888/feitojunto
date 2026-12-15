@@ -41,6 +41,14 @@ if ($route === 'recuperar-senha') {
     require_once __DIR__ . '/auth/reset-password.php';
     exit;
 }
+if ($route === 'verificar-2fa') {
+    require_once __DIR__ . '/auth/verify-2fa.php';
+    exit;
+}
+if ($route === 'alterar-senha') {
+    require_once __DIR__ . '/auth/change-password.php';
+    exit;
+}
 
 // Protege todas as rotas abaixo com autenticação mandatória no servidor
 Auth::requireLogin();
@@ -110,6 +118,11 @@ switch ($route) {
         $currentRoute = 'logs';
         Auth::requireRole('SUPER_ADMIN');
         require_once __DIR__ . '/views/logs.php';
+        break;
+
+    case 'seguranca':
+        $currentRoute = 'seguranca';
+        require_once __DIR__ . '/views/security.php';
         break;
 
     default:
