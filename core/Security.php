@@ -37,7 +37,7 @@ class Security {
         if (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off') {
             return true;
         }
-        if (Env::get('TRUST_PROXY_HEADERS', 'false') === 'true') {
+        if (Env::get('TRUST_PROXY_HEADERS', 'false') === 'true' || getenv('VERCEL') === '1') {
             if (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower((string)$_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https') {
                 return true;
             }

@@ -35,9 +35,11 @@ class Database {
                     ]);
                 } else {
                     // SQLite por padrão
-                    $dbPath = Env::get('DB_PATH', 'data/feito.sqlite');
+                    $isVercel = getenv('VERCEL') === '1' || getenv('VERCEL_ENV') !== false;
+                    $defaultSqlite = $isVercel ? '/tmp/feito.sqlite' : 'data/feito.sqlite';
+                    $dbPath = (string)Env::get('DB_PATH', $defaultSqlite);
                     if (!str_starts_with($dbPath, '/')) {
-                        $dbPath = __DIR__ . '/../' . $dbPath;
+                        $dbPath = $isVercel ? '/tmp/feito.sqlite' : (__DIR__ . '/../' . $dbPath);
                     }
 
                     $dir = dirname($dbPath);

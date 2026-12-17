@@ -1,0 +1,28 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "functions": {
+    "api/index.php": {
+      "runtime": "vercel-php@0.9.0",
+      "includeFiles": "{index.php,blog.php,blog-post.php,politica-de-privacidade.php,projetos/**,includes/**,core/**,admin/**,api/**,css/**,assets/js/**}"
+    }
+  },
+  "routes": [
+    {
+      "src": "^/(css|assets|admin/assets)/(.*)$",
+      "dest": "/$1/$2"
+    },
+    {
+      "src": "^/uploads/(.*\\.(?:webp|png|jpe?g|gif|avif))$",
+      "dest": "/uploads/$1"
+    },
+    {
+      "src": "^/(script\\.js|favicon\\.ico|favicon\\.png)$",
+      "dest": "/$1"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/api/index.php"
+    }
+  ]
+}

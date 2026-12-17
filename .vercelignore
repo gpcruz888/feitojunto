@@ -1,0 +1,19 @@
+# Arquivos locais, sensíveis e de desenvolvimento (não enviar para a Vercel)
+.git
+.github
+.env
+.env.*
+.DS_Store
+**/.DS_Store
+*.log
+*.bak
+*.swp
+*.md
+
+# Diretórios que não fazem parte do runtime de produção
+agenio/
+tests/
+data/
+
+# Material bruto editorial (não servido pelo site)
+assets/blog/artigos 15 de dezembro/
