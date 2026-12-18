@@ -242,9 +242,9 @@ class Schema {
     }
 
     private static function seed(PDO $db): void {
-        // Seed Administrador Inicial somente quando o banco não possui nenhum admin
+        // Seed Administrador Inicial somente quando não existe nenhum admin ativo
         // e uma senha forte foi explicitamente definida em ADMIN_INITIAL_PASSWORD (.env)
-        $stmt = $db->query("SELECT COUNT(*) as total FROM admins");
+        $stmt = $db->query("SELECT COUNT(*) as total FROM admins WHERE status = 'ATIVO'");
         $adminCount = (int)$stmt->fetchColumn();
 
         if ($adminCount === 0) {

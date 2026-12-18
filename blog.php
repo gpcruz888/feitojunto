@@ -5,7 +5,14 @@ $isHome = false;
 $bodyClass = 'blog-index-page';
 
 require_once __DIR__ . '/core/Database.php';
+require_once __DIR__ . '/core/Schema.php';
 require_once __DIR__ . '/core/Helpers.php';
+
+try {
+    Schema::up();
+} catch (Exception $e) {
+    error_log("Schema initialization in blog failed: " . $e->getMessage());
+}
 
 $db = Database::getInstance();
 

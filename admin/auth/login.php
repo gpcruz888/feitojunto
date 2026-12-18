@@ -35,7 +35,7 @@ if ($reason === 'idle') {
 
 $hasAnyAdmin = true;
 try {
-    $hasAnyAdmin = (int)Database::getInstance()->query("SELECT COUNT(*) FROM admins")->fetchColumn() > 0;
+    $hasAnyAdmin = (int)Database::getInstance()->query("SELECT COUNT(*) FROM admins WHERE status = 'ATIVO'")->fetchColumn() > 0;
 } catch (Exception $e) {
     $hasAnyAdmin = true;
 }

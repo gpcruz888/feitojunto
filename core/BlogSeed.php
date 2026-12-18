@@ -12,7 +12,14 @@ class BlogSeed {
     public static function sync(PDO $db): void {
         $adminId = (int)$db->query("SELECT id FROM admins ORDER BY id ASC LIMIT 1")->fetchColumn();
         if ($adminId < 1) {
-            return;
+            // Cria autor editorial inativo (sem acesso ao painel) apenas para vincular artigos iniciais
+            $lockedHash = password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT);
+            $ins = $db->prepare("
+                INSERT INTO admins (name, email, password_hash, role, status)
+                VALUES ('Equipe feito.', 'editorial@feitojunto.local', ?, 'EDITOR', 'INATIVO')
+            ");
+            $ins->execute([$lockedHash]);
+            $adminId = (int)$db->lastInsertId();
         }
 
         $catId = (int)$db->query("SELECT id FROM categories WHERE slug = 'design-e-produto' LIMIT 1")->fetchColumn();

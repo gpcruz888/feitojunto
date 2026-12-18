@@ -2,6 +2,7 @@
 require_once __DIR__ . '/core/Security.php';
 require_once __DIR__ . '/core/Env.php';
 require_once __DIR__ . '/core/Database.php';
+require_once __DIR__ . '/core/Schema.php';
 require_once __DIR__ . '/core/Helpers.php';
 require_once __DIR__ . '/core/Auth.php';
 
@@ -9,6 +10,12 @@ $slug = trim((string)($_GET['slug'] ?? ''));
 if (empty($slug)) {
     header('Location: /blog');
     exit;
+}
+
+try {
+    Schema::up();
+} catch (Exception $e) {
+    error_log("Schema initialization in blog-post failed: " . $e->getMessage());
 }
 
 $db = Database::getInstance();
